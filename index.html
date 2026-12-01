@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mentoring CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm working tool, a small adviser's book of relationships
+   IDEA: the practice's ledger of people: who, where they stand, what's next
+   PICTURE: the live table / board / report itself, nothing decorative
+   COLOUR and TYPE: white panels on soft grey-green, one teal accent (from James's example), stage colours; Inter
+   LAYOUT: header bar with tabs and actions, then the active view full width */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f4,#101514);--panel:light-dark(#fff,#19201f);--ink:light-dark(#17201e,#e6ecea);--mute:light-dark(#5d6966,#98a4a0);--line:light-dark(#e2e7e5,#2a3432);--soft:light-dark(#eef1f0,#222a29);--acc:light-dark(#1d8a70,#41c29d);--accink:light-dark(#fff,#08251d);--warn:light-dark(#c0392b,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px max(3vw,14px);background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+h1{font-size:17px;margin:0;font-weight:700}
+.tabs{display:flex;background:var(--soft);border-radius:10px;padding:3px}
+.tabs a{padding:7px 14px;border-radius:8px;color:var(--mute);text-decoration:none;font-weight:500;font-size:14px}
+.tabs a.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px #0002}
+.status{font-size:13px;color:var(--mute)}
+.sp{flex:1}
+.btn{min-height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:500;font-size:14px;white-space:nowrap}
+.btn.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.btn.danger{color:var(--warn)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{padding:18px max(3vw,14px) 48px;max-width:1500px;margin:auto}
+.note{font-size:13px;color:var(--mute);margin:0 0 12px}
+.note.w{color:var(--warn)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.bar input,.bar select{min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:0 10px;font-size:15px}
+.bar input{flex:1 1 220px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--mute);padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
+.sub{color:var(--mute);font-size:13px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--c) 22%,transparent);color:light-dark(color-mix(in srgb,var(--c) 70%,#000),color-mix(in srgb,var(--c) 70%,#fff));white-space:nowrap}
+.od{color:var(--warn);font-weight:600}
+.notes{max-width:280px;color:var(--mute)}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:10px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--soft);border-radius:12px;padding:8px;min-height:300px}
+.col.over{outline:2px dashed var(--acc)}
+.col h3{font-size:13px;margin:4px 6px 8px;display:flex;justify-content:space-between;gap:6px}
+.kc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;cursor:grab;font-size:13px}
+.kc b{font-size:14px;display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{padding:12px 14px}.kpi small{color:var(--mute);font-size:12px;display:block}.kpi strong{font-size:clamp(22px,3vw,28px);display:block;line-height:1.2}.kpi span{font-size:12px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.panel{padding:14px}.panel h2{font-size:14px;margin:0 0 10px}
+.hb{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.hb i{display:block;height:14px;border-radius:7px;background:var(--soft)}.hb i b{display:block;height:100%;border-radius:7px;background:var(--c,var(--acc))}
+.hb em{font-style:normal;text-align:right;color:var(--mute)}
+.li{font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}.li:last-child{border:0}
+.ov{position:fixed;inset:0;background:#0007;display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:20;overflow-y:auto}
+.ov.on{display:flex}
+.dlg{width:min(720px,100%);padding:18px}
+.dlg h2{margin:0 0 12px;font-size:18px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);font-weight:500}
+label input,label select,label textarea{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 10px;font-size:16px;color:var(--ink)}
+.full{grid-column:1/-1}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.log{max-height:150px;overflow:auto;margin-top:10px}
+[hidden]{display:none!important}
+.ck{width:22px;height:22px;accent-color:var(--acc);cursor:pointer}
+#atb td:nth-child(4){white-space:nowrap}tr.dn td{color:var(--mute)}tr.dn td b{text-decoration:line-through}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:12px}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}.notes{max-width:none}}
+@media(prefers-reduced-motion:no-preference){.kc,.btn{transition:background .15s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <h1>CRM</h1>
+  <nav class="tabs"><a href="#pipeline" id="t-pipeline">Pipeline</a><a href="#accounts" id="t-accounts">Accounts</a><a href="#actions" id="t-actions">Actions</a><a href="#reports" id="t-reports">Reports</a></nav>
+  <span class="status" id="status">Loading…</span>
+  <span class="sp"></span>
+  <label class="btn" style="flex-direction:row;align-items:center;color:var(--ink);font-size:14px">Import CSV<input type="file" id="imp" accept=".csv,text/csv" hidden></label>
+  <button class="btn" id="xls">Download Excel</button>
+  <button class="btn" id="bak" title="Download a full JSON backup">Backup</button>
+  <label class="btn" style="flex-direction:row;align-items:center;color:var(--ink);font-size:14px" title="Restore from a JSON backup">Restore<input type="file" id="rst" accept=".json,application/json" hidden></label>
+  <button class="btn" id="out" hidden>Sign out</button>
+  <button class="btn pri" id="add">+ Add account</button>
+</header>
+<main>
+  <p class="note" id="msg" hidden></p>
+  <section id="v-login" class="card panel" hidden style="max-width:420px;margin:10vh auto;text-align:center">
+    <h2 style="font-size:20px">Sign in to your CRM</h2>
+    <p class="sub">Your accounts are stored in your own Firebase database and only your Google account can open them.</p>
+    <button class="btn pri" id="in">Sign in with Google</button>
+  </section>
+  <section id="v-accounts" hidden>
+    <div class="bar">
+      <input id="q" type="search" placeholder="Search company, contact, notes">
+      <select id="fm"><option value="">All markets</option></select>
+      <select id="fr"><option value="">All relationships</option></select>
+      <select id="fs"><option value="">All stages</option></select>
+    </div>
+    <div class="card"><table class="stack"><thead><tr>
+      <th data-k="company">Company</th><th data-k="stage">Stage</th><th data-k="market">Market</th><th data-k="relationship">Relationship</th><th data-k="nextDate">Next action</th><th data-k="notes">Notes</th><th data-k="updated">Updated</th>
+    </tr></thead><tbody id="tb"></tbody></table><div class="empty" id="emp" hidden>No accounts yet. Add your first, or import a CSV exported from HubSpot.</div></div>
+  </section>
+  <section id="v-pipeline" hidden><p class="note">Drag a card to another column to change its stage, or click it to edit.</p><div class="board" id="board"></div></section>
+  <section id="v-actions" hidden>
+    <div class="bar">
+      <select id="as"><option value="open">Outstanding</option><option value="done">Done</option><option value="">All actions</option></select>
+      <select id="am"><option value="">All markets</option></select>
+      <select id="ap"><option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select>
+      <span class="sp"></span><button class="btn" id="addAct">+ Add action</button>
+    </div>
+    <p class="note" id="aSum"></p>
+    <div class="card"><table class="stack"><thead><tr><th>Done</th><th>Action</th><th>Market</th><th>Due</th><th>Priority</th><th>Notes</th></tr></thead><tbody id="atb"></tbody></table>
+    <div class="empty" id="aEmp" hidden>No actions yet.<br><br><button class="btn pri" id="seed">Load the 90-day marketing plan (31 actions)</button></div></div>
+  </section>
+  <section id="v-reports" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <div class="card panel"><h2>Accounts by stage</h2><div id="r-stage"></div></div>
+      <div class="card panel"><h2>Upcoming and overdue follow-ups</h2><div id="r-fu"></div></div>
+      <div class="card panel"><h2>Recent activity</h2><div id="r-act"></div></div>
+      <div class="card panel"><h2>Accounts by market</h2><div id="r-mkt"></div></div>
+      <div class="card panel"><h2>Accounts by relationship</h2><div id="r-rel"></div></div>
+      <div class="card panel"><h2>Where accounts came from</h2><div id="r-src"></div></div>
+    </div>
+  </section>
+</main>
+
+<div class="ov" id="ov"><form class="card dlg" id="fmEd">
+  <h2 id="edT">Add account</h2>
+  <div class="fg">
+    <label>Company<input name="company" required></label>
+    <label>Contact name<input name="contact"></label>
+    <label>Email<input name="email" type="email"></label>
+    <label>Phone<input name="phone"></label>
+    <label>Market<select name="market"></select></label>
+    <label>Relationship<select name="relationship"></select></label>
+    <label>Stage<select name="stage"></select></label>
+    <label>Source<select name="source"></select></label>
+    <label>Est. monthly value (£)<input name="value" type="number" min="0" step="10"></label>
+    <label>Next action date<input name="nextDate" type="date"></label>
+    <label class="full">Next action<input name="nextAction" placeholder="e.g. Intro Zoom, send proposal"></label>
+    <label class="full">Notes<textarea name="notes" rows="3"></textarea></label>
+    <label class="full">Log an activity<input name="act" placeholder="e.g. Coffee with Sarah, agreed to refer two clients"></label>
+  </div>
+  <div class="log" id="edLog"></div>
+  <div class="acts"><button class="btn pri" type="submit">Save</button><button class="btn" type="button" id="cancel">Cancel</button><span class="sp"></span><button class="btn danger" type="button" id="del" hidden>Delete</button></div>
+</form></div>
+
+<div class="ov" id="ov2"><form class="card dlg" id="faEd">
+  <h2 id="aT">Add action</h2>
+  <div class="fg">
+    <label class="full">Action<input name="task" required></label>
+    <label>Market<select name="market"></select></label>
+    <label>Due date<input name="due" type="date"></label>
+    <label>Priority<select name="priority"><option>High</option><option>Medium</option><option>Low</option></select></label>
+    <label>Status<select name="done"><option value="">Outstanding</option><option value="1">Done</option></select></label>
+    <label class="full">Notes<textarea name="notes" rows="3"></textarea></label>
+  </div>
+  <div class="acts"><button class="btn pri" type="submit">Save</button><button class="btn" type="button" id="aCancel">Cancel</button><span class="sp"></span><button class="btn danger" type="button" id="aDel" hidden>Delete</button></div>
+</form></div>
+
+<script>
+/* ===== SETUP: paste your Firebase web config here (Firebase console > Project settings > Your apps).
+   Leave as null to keep data in this browser only. ===== */
+const FIREBASE_CONFIG = null;
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDuycqLIN0vLf1JYx3Yg232sdPaer22n9o",
+    authDomain: "gareh-crm.firebaseapp.com",
+    projectId: "gareh-crm",
+    storageBucket: "gareh-crm.firebasestorage.app",
+    messagingSenderId: "513176473385",
+    appId: "1:513176473385:web:7c06371e63d4631d333138"
+  };
+
+/* Only these Google sign-in addresses may use the app (also enforced by the Firestore rules).
+   Both spellings are listed because Google may report a googlemail.com account as gmail.com. */
+const ALLOWED_EMAILS = ["james.gareh@googlemail.com", "james.gareh@gmail.com"];
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+{
+const STAGES=[['Lead',5,'#8d99a6'],['Contacted',10,'#4f8fe6'],['Intro call',30,'#7a6ff0'],['Proposal',60,'#e9962b'],['Client',100,'#1d8a70'],['Nurture',5,'#a9b4bf'],['Lost',0,'#d0473a']];
+const MARKETS=['Mentoring','Events & NED','Athletes'];
+const RELS=['Prospect','Referral partner','Client','Past client','Investor','Other'];
+const SOURCES=['Referral','LinkedIn','Roundtable','Network event','Help to Grow','Website','Outreach','Existing contact','Other'];
+const ACTIVE=['Contacted','Intro call','Proposal'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const fmtD=d=>d?new Date(d.slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+const gbp=n=>'£'+Math.round(n||0).toLocaleString('en-GB');
+const sInfo=s=>STAGES.find(x=>x[0]===s)||STAGES[0];
+const opts=(a,first)=>(first?`<option value="">${first}</option>`:'')+a.map(x=>`<option>${esc(x)}</option>`).join('');
+let acts=[],acol=null,aEditing=null,aDelArmed=false;
+let rows=[],col=null,local=false,dl=null,editing=null,sortK='updated',sortDir=-1,delArmed=false;
+
+$('#fm').innerHTML=opts(MARKETS,'All markets');$('#fr').innerHTML=opts(RELS,'All relationships');$('#fs').innerHTML=opts(STAGES.map(s=>s[0]),'All stages');
+const F=$('#fmEd');F.market.innerHTML=opts(MARKETS);F.relationship.innerHTML=opts(RELS);F.stage.innerHTML=opts(STAGES.map(s=>s[0]));F.source.innerHTML=opts(SOURCES,'—');
+
+function msg(t,w){const m=$('#msg');m.hidden=!t;m.textContent=t||'';m.className='note'+(w?' w':'')}
+function status(){$('#status').textContent=`${rows.length} account${rows.length===1?'':'s'} · ${local?'this browser only':'synced'}`}
+function save(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+
+function view(){if(!$('#v-login').hidden)return;const v=(location.hash||'#accounts').slice(1);const ok=['pipeline','accounts','actions','reports'].includes(v)?v:'accounts';for(const n of['pipeline','accounts','actions','reports']){$('#v-'+n).hidden=n!==ok;$('#t-'+n).classList.toggle('on',n===ok)}render()}
+addEventListener('hashchange',view);
+
+function filtered(){const q=$('#q').value.trim().toLowerCase(),m=$('#fm').value,r=$('#fr').value,s=$('#fs').value;
+  return rows.filter(a=>(!m||a.market===m)&&(!r||a.relationship===r)&&(!s||a.stage===s)&&(!q||[a.company,a.contact,a.email,a.notes,a.nextAction].join(' ').toLowerCase().includes(q)))
+  .sort((a,b)=>{let x=a[sortK]??'',y=b[sortK]??'';if(sortK==='stage'){x=STAGES.findIndex(s=>s[0]===x);y=STAGES.findIndex(s=>s[0]===y)}if(sortK==='nextDate'){x=x||'9999';y=y||'9999'}return(x>y?1:x<y?-1:0)*sortDir})}
+const pill=s=>`<span class="pill" style="--c:${sInfo(s)[2]}">${esc(s)}</span>`;
+const nextCell=a=>a.nextDate||a.nextAction?`<span class="${a.nextDate&&a.nextDate<today()&&!['Client','Lost'].includes(a.stage)?'od':''}">${esc(fmtD(a.nextDate))}</span><div class="sub">${esc(a.nextAction)}</div>`:'';
+
+function renderAccounts(){const f=filtered();$('#emp').hidden=rows.length>0;
+  $('#tb').innerHTML=f.map(a=>`<tr data-id="${esc(a.id)}"><td><b>${esc(a.company)}</b><div class="sub">${esc(a.contact)}</div></td><td>${pill(a.stage)}</td><td>${esc(a.market)}</td><td>${esc(a.relationship)}</td><td>${nextCell(a)}</td><td class="notes">${esc((a.notes||'').slice(0,140))}</td><td class="sub">${esc(fmtD(a.updated))}</td></tr>`).join('')}
+
+function renderBoard(){$('#board').innerHTML=STAGES.map(([s])=>{const c=rows.filter(a=>a.stage===s);
+  return `<div class="col" data-s="${esc(s)}"><h3>${pill(s)}<span class="sub">${c.length}</span></h3>${c.map(a=>`<div class="kc" draggable="true" data-id="${esc(a.id)}"><b>${esc(a.company)}</b><span class="sub">${esc(a.contact)}${a.contact&&a.market?' · ':''}${esc(a.market)}</span>${a.nextDate||a.nextAction?`<div style="margin-top:4px">${nextCell(a)}</div>`:''}</div>`).join('')}</div>`}).join('')}
+
+function bars(el,pairs,color){const max=Math.max(1,...pairs.map(p=>p[1]));$(el).innerHTML=pairs.map(([k,n,c])=>`<div class="hb"><span>${esc(k)}</span><i><b style="width:${n/max*100}%;--c:${c||color||'var(--acc)'}"></b></i><em>${n}</em></div>`).join('')||'<p class="sub">Nothing yet.</p>'}
+const count=(k,list)=>list.map(v=>[v,rows.filter(a=>a[k]===v).length]);
+
+function renderReports(){const t=today(),t0=t,wk=new Date(Date.now()+7*864e5).toISOString().slice(0,10);
+  const open=rows.filter(a=>!['Client','Lost'].includes(a.stage));
+  const od=open.filter(a=>a.nextDate&&a.nextDate<t),soon=open.filter(a=>a.nextDate&&a.nextDate>=t&&a.nextDate<=wk);
+  const pv=open.reduce((s,a)=>s+(+a.value||0),0),wv=open.reduce((s,a)=>s+(+a.value||0)*sInfo(a.stage)[1]/100,0);
+  const k=[['Accounts',rows.length,`${rows.filter(a=>a.relationship==='Referral partner').length} referral partners`],['Active pipeline',rows.filter(a=>ACTIVE.includes(a.stage)).length,'Contacted → Proposal'],['Clients',rows.filter(a=>a.stage==='Client').length,`${MARKETS.map(m=>rows.filter(a=>a.stage==='Client'&&a.market===m).length).join(' / ')} by market`],['Pipeline value',gbp(pv)+'/mo',`Weighted ${gbp(wv)}/mo`],['Follow-ups',`${od.length} overdue`,`${soon.length} due in next 7 days`],['Marketing actions',`${acts.filter(t=>!t.done).length} outstanding`,`${acts.filter(t=>!t.done&&t.due&&t.due<t0).length} overdue · ${acts.filter(t=>t.done).length} done`],['Won / lost',`${rows.filter(a=>a.stage==='Client').length} / ${rows.filter(a=>a.stage==='Lost').length}`,'Client vs Lost']];
+  $('#kpis').innerHTML=k.map(([a,b,c])=>`<div class="card kpi"><small>${a}</small><strong>${esc(b)}</strong><span>${esc(c)}</span></div>`).join('');
+  bars('#r-stage',STAGES.map(([s,,c])=>[s,rows.filter(a=>a.stage===s).length,c]));
+  bars('#r-mkt',count('market',MARKETS));bars('#r-rel',count('relationship',RELS));bars('#r-src',count('source',SOURCES).filter(p=>p[1]));
+  const fu=open.filter(a=>a.nextDate&&a.nextDate<=wk).sort((a,b)=>a.nextDate<b.nextDate?-1:1);const none=open.filter(a=>!a.nextDate&&!a.nextAction);
+  $('#r-fu').innerHTML=(fu.map(a=>`<div class="li" data-id="${esc(a.id)}"><span class="${a.nextDate<t?'od':''}">${esc(fmtD(a.nextDate))}</span> · <b>${esc(a.company)}</b><div class="sub">${esc(a.nextAction)}</div></div>`).join('')||'<p class="sub">Nothing due in the next 7 days.</p>')+(none.length?`<p class="sub">${none.length} open account${none.length>1?'s have':' has'} no next action: ${esc(none.slice(0,6).map(a=>a.company).join(', '))}${none.length>6?'…':''}</p>`:'');
+  const act=rows.flatMap(a=>(a.log||[]).map(l=>({...l,c:a.company,id:a.id}))).sort((a,b)=>a.d<b.d?1:-1).slice(0,12);
+  $('#r-act').innerHTML=act.map(l=>`<div class="li" data-id="${esc(l.id)}"><span class="sub">${esc(fmtD(l.d))}</span> · <b>${esc(l.c)}</b><div>${esc(l.t)}</div></div>`).join('')||'<p class="sub">No activity logged yet.</p>'}
+
+function render(){status();const v=(location.hash||'#accounts').slice(1);if(v==='pipeline')renderBoard();else if(v==='reports')renderReports();else if(v==='actions')renderActions();else renderAccounts()}
+
+/* ---------- storage ---------- */
+const LK='mentoring-crm-local';
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(rows))}catch(e){}}
+async function put(a){a.updated=new Date().toISOString();
+  if(col){try{await col.doc(a.id).set(JSON.parse(JSON.stringify(a)))}catch(e){msg('Could not save: '+(e.message||e.code),true);throw e}}
+  else{const i=rows.findIndex(r=>r.id===a.id);if(i<0)rows.push(a);else rows[i]=a;saveLocal();render()}}
+async function remove(id){if(col)await col.doc(id).delete();else{rows=rows.filter(r=>r.id!==id);saveLocal();render()}}
+const newId=()=>col?col.doc().id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const addLog=(a,t)=>{a.log=[{d:new Date().toISOString(),t},...(a.log||[])].slice(0,30)};
+
+/* ---------- editor ---------- */
+function openEd(a){editing=a?structuredClone(a):null;delArmed=false;$('#del').textContent='Delete';$('#del').hidden=!a;$('#edT').textContent=a?'Edit account':'Add account';F.reset();
+  const d=a||{market:'Mentoring',relationship:'Prospect',stage:'Lead'};
+  for(const k of['company','contact','email','phone','market','relationship','stage','source','value','nextDate','nextAction','notes'])F[k].value=d[k]??'';
+  $('#edLog').innerHTML=(a?.log||[]).map(l=>`<div class="li"><span class="sub">${esc(fmtD(l.d))}</span> · ${esc(l.t)}</div>`).join('');
+  $('#ov').classList.add('on');F.company.focus()}
+function closeEd(){$('#ov').classList.remove('on');editing=null}
+F.addEventListener('submit',async e=>{e.preventDefault();const a=editing||{id:newId(),created:new Date().toISOString(),log:[]};const old=editing?.stage;
+  for(const k of['company','contact','email','phone','market','relationship','stage','source','nextDate','nextAction','notes'])a[k]=F[k].value.trim();
+  a.value=F.value.value===''?null:+F.value.value;
+  if(!editing)addLog(a,'Account added');else if(old!==a.stage)addLog(a,`Moved to ${a.stage}`);
+  if(F.act.value.trim())addLog(a,F.act.value.trim());
+  try{await put(a);closeEd()}catch(e){}});
+$('#cancel').onclick=closeEd;$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeEd()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeEd();closeAct()}});
+$('#del').onclick=async()=>{if(!delArmed){delArmed=true;$('#del').textContent='Confirm delete';return}const id=editing.id;closeEd();await remove(id)};
+$('#add').onclick=()=>openEd(null);
+document.addEventListener('click',e=>{const r=e.target.closest('tr[data-id],.kc,.li[data-id]');if(r){const a=rows.find(x=>x.id===r.dataset.id);if(a)openEd(a)}const th=e.target.closest('th[data-k]');if(th){const k=th.dataset.k;sortDir=sortK===k?-sortDir:1;sortK=k;renderAccounts()}});
+for(const id of['#q','#fm','#fr','#fs'])$(id).addEventListener('input',renderAccounts);
+
+/* ---------- drag on board ---------- */
+const board=$('#board');
+board.addEventListener('dragstart',e=>{const c=e.target.closest('.kc');if(c)e.dataTransfer.setData('text/plain',c.dataset.id)});
+board.addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c){e.preventDefault();c.classList.add('over')}});
+board.addEventListener('dragleave',e=>{const c=e.target.closest('.col');if(c)c.classList.remove('over')});
+board.addEventListener('drop',async e=>{const c=e.target.closest('.col');if(!c)return;e.preventDefault();c.classList.remove('over');const a=rows.find(x=>x.id===e.dataTransfer.getData('text/plain'));if(!a||a.stage===c.dataset.s)return;const b=structuredClone(a);b.stage=c.dataset.s;addLog(b,`Moved to ${b.stage}`);await put(b)});
+
+/* ---------- marketing actions ---------- */
+const AM=['Foundations','All markets',...MARKETS],PR={High:0,Medium:1,Low:2},LK2='mentoring-crm-actions';
+$('#am').innerHTML=opts(AM,'All markets');const FA=$('#faEd');FA.market.innerHTML=opts(AM);
+const prPill=p=>`<span class="pill" style="--c:${p==='High'?'#d0473a':p==='Medium'?'#e9962b':'#8d99a6'}">${esc(p)}</span>`;
+function renderActions(){const s=$('#as').value,m=$('#am').value,p=$('#ap').value,t=today();
+  const f=acts.filter(a=>(s===''||(s==='done'?a.done:!a.done))&&(!m||a.market===m)&&(!p||a.priority===p)).sort((a,b)=>(a.done-b.done)||((a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:(PR[a.priority]??3)-(PR[b.priority]??3)));
+  const open=acts.filter(a=>!a.done);$('#aEmp').hidden=acts.length>0;
+  $('#aSum').textContent=acts.length?`${open.length} outstanding · ${open.filter(a=>a.due&&a.due<t).length} overdue · ${acts.length-open.length} done`:'';
+  $('#atb').innerHTML=f.map(a=>`<tr data-tid="${esc(a.id)}" class="${a.done?'dn':''}"><td><input type="checkbox" class="ck" aria-label="Done" ${a.done?'checked':''}></td><td><b>${esc(a.task)}</b></td><td>${esc(a.market)}</td><td class="${!a.done&&a.due&&a.due<t?'od':''}">${esc(fmtD(a.due))}</td><td>${prPill(a.priority)}</td><td class="notes">${esc(a.notes)}</td></tr>`).join('')}
+for(const id of['#as','#am','#ap'])$(id).addEventListener('input',renderActions);
+async function putAct(a){a.updated=new Date().toISOString();
+  if(acol){try{await acol.doc(a.id).set(JSON.parse(JSON.stringify(a)))}catch(e){msg('Could not save: '+(e.message||e.code),true);throw e}}
+  else{const i=acts.findIndex(r=>r.id===a.id);if(i<0)acts.push(a);else acts[i]=a;try{localStorage.setItem(LK2,JSON.stringify(acts))}catch(e){}render()}}
+async function delAct(id){if(acol)await acol.doc(id).delete();else{acts=acts.filter(r=>r.id!==id);try{localStorage.setItem(LK2,JSON.stringify(acts))}catch(e){}render()}}
+const newAid=()=>acol?acol.doc().id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function openAct(a){aEditing=a?{...a}:null;aDelArmed=false;$('#aDel').textContent='Delete';$('#aDel').hidden=!a;$('#aT').textContent=a?'Edit action':'Add action';FA.reset();
+  const d=a||{market:'Mentoring',priority:'Medium'};for(const k of['task','market','due','priority','notes'])FA[k].value=d[k]??'';FA.done.value=d.done?'1':'';$('#ov2').classList.add('on');FA.task.focus()}
+function closeAct(){$('#ov2').classList.remove('on');aEditing=null}
+FA.addEventListener('submit',async e=>{e.preventDefault();const a=aEditing||{id:newAid(),created:new Date().toISOString()};
+  for(const k of['task','market','due','priority','notes'])a[k]=FA[k].value.trim();const was=!!aEditing?.done;a.done=!!FA.done.value;if(a.done&&!was)a.doneOn=today();if(!a.done)a.doneOn='';
+  try{await putAct(a);closeAct()}catch(e){}});
+$('#aCancel').onclick=closeAct;$('#ov2').addEventListener('click',e=>{if(e.target.id==='ov2')closeAct()});
+$('#aDel').onclick=async()=>{if(!aDelArmed){aDelArmed=true;$('#aDel').textContent='Confirm delete';return}const id=aEditing.id;closeAct();await delAct(id)};
+$('#addAct').onclick=()=>openAct(null);
+$('#atb').addEventListener('click',async e=>{const tr=e.target.closest('tr[data-tid]');if(!tr)return;const a=acts.find(x=>x.id===tr.dataset.tid);if(!a)return;
+  if(e.target.classList.contains('ck')){const b={...a,done:e.target.checked,doneOn:e.target.checked?today():''};try{await putAct(b)}catch(_){e.target.checked=!e.target.checked}}else openAct(a)});
+const PLAN=[["Define ideal mentoring client","Mentoring","2026-12-12","High","What did your 2-3 most fulfilling clients have in common when they started? Feeds the homepage rewrite."],["Change 'Princes Trust' to The King's Trust on website","Foundations","2026-12-05","High",""],["Fix 'Refelections' spelling in menu and URL","Foundations","2026-12-05","Medium","Add a redirect from the old URL."],["Add format line and 30-min intro call booking link to website","Foundations","2026-12-12","High","e.g. 'typically two sessions a month, after a more intensive start'."],["Update LinkedIn headline, About and Featured sections","Foundations","2026-12-12","High","Headline names who you help, not your titles."],["Ask current clients for Google reviews and named testimonials","Foundations","2026-12-19","High","Named quotes with a specific outcome."],["Write first 4 LinkedIn posts from content bank","All markets","2026-12-19","Medium",""],["List 30 target events businesses (10-50 staff)","Events & NED","2026-12-19","Medium","AEO member list is a starting point."],["List 10 local accountants and bookkeepers","Mentoring","2026-12-19","Medium","Firms serving owner-managed businesses with 1-20 staff."],["Check Help to Grow rules on follow-on paid work","Mentoring","2026-12-19","Low",""],["Rewrite homepage around 'founder and business are the same problem'","Foundations","2027-01-16","High","Needs the ideal client definition first."],["Build three market pages: Mentoring, Events & Board, Athlete Founders","Foundations","2027-01-23","High",""],["Post twice a week on LinkedIn; comment daily","All markets","2027-02-26","High","Ongoing habit from early January."],["Check AEO events and membership for 2027","Events & NED","2027-01-16","Medium","Look for a speaking slot for smaller organisers."],["Launch LinkedIn Thought Leader Ad test for events","Events & NED","2027-01-12","Low","Cap £300/month for two months. Judge on conversations started."],["Book venue and invite guests for first founder roundtable","Mentoring","2027-01-23","High","6-8 Bristol founders, 90-minute breakfast."],["Contact RPA Player Development Managers (Bristol, Bath, Gloucester)","Athletes","2027-01-23","High","Ask too whether players can use development funding for mentoring."],["Meet 2 accountants or bookkeepers","Mentoring","2027-01-30","High","Bring a one-page 'who I help' note."],["Send 12 events outreach emails (3 a week)","Events & NED","2027-01-30","High",""],["Contact Welsh Rugby Players Association","Athletes","2027-01-30","Medium",""],["Register on NED job boards; tell network you're open to a chair/NED role","Events & NED","2027-01-30","Medium",""],["Message 2 trading rugby players a week via LinkedIn","Athletes","2027-02-26","Medium","Ongoing from January."],["Send first monthly email note","All markets","2027-02-05","Medium","Past clients, partners, roundtable guests."],["Hold first founder roundtable","Mentoring","2027-02-12","High",""],["Write one events case story","Events & NED","2027-02-19","Medium","Problem, what changed, result in numbers."],["Draft 6-month athlete 'first year in business' offer","Athletes","2027-02-19","Medium",""],["Give a talk or clinic at a Bristol founder network","Mentoring","2027-02-26","Medium","e.g. for the FOUNDERS, UWE Enterprise Engine, Enterprise Nation."],["Approach 5 investors backing events businesses","Events & NED","2027-02-26","Low","They often need a chair or adviser after a deal."],["Review ad test: stop or continue","Events & NED","2027-02-26","Medium",""],["Review measures and adjust plan","All markets","2027-02-26","High",""],["Set up the CRM and import contacts","Foundations","2026-12-12","Medium","Replaces the 'contacts list / CRM' task."]];
+$('#seed').onclick=async()=>{if(acts.length)return;$('#seed').disabled=true;let n=0;for(const [task,market,due,priority,notes] of PLAN){try{await putAct({id:newAid(),created:new Date().toISOString(),task,market,due,priority,notes,done:false,doneOn:''})}catch(_){break}msg(`Loading actions… ${++n}`)}msg(`Loaded ${n} actions from the marketing plan.`);$('#seed').disabled=false};
+
+/* ---------- export ---------- */
+const HEAD=['Company','Contact','Email','Phone','Market','Relationship','Stage','Source','Est. monthly value (£)','Next action date','Next action','Notes','Updated'];
+const asRow=a=>[a.company,a.contact,a.email,a.phone,a.market,a.relationship,a.stage,a.source,a.value??'',a.nextDate,a.nextAction,a.notes,(a.updated||'').slice(0,10)];
+$('#xls').onclick=()=>{const data=rows.map(asRow),name='mentoring-crm-'+today();
+  if(window.XLSX){const ws=XLSX.utils.aoa_to_sheet([HEAD,...data]);ws['!cols']=HEAD.map((h,i)=>({wch:i===11?50:18}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Accounts');XLSX.writeFile(wb,name+'.xlsx')}
+  else save(name+'.csv','﻿'+[HEAD,...data].map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n'),'text/csv')};
+$('#bak').onclick=()=>save('mentoring-crm-backup-'+today()+'.json',JSON.stringify({accounts:rows,actions:acts},null,1),'application/json');
+$('#rst').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;let list;
+  let tl=[];try{list=JSON.parse(await file.text());if(!Array.isArray(list)){tl=Array.isArray(list?.actions)?list.actions:[];list=Array.isArray(list?.accounts)?list.accounts:null}if(!list)throw 0}catch(_){msg('That is not a CRM backup file.',true);return}
+  let n=0,m=0;for(const a of list){if(!a||!a.id||!a.company)continue;try{await put({...a})}catch(_){break}msg(`Restoring… ${++n}`)}
+  for(const a of tl){if(!a||!a.id||!a.task)continue;try{await putAct({...a})}catch(_){break}m++}
+  msg(`Restored ${n} account${n===1?'':'s'} and ${m} action${m===1?'':'s'}. Items with the same id were overwritten; nothing was deleted.`)});
+
+/* ---------- import (e.g. HubSpot contacts export) ---------- */
+function parseCSV(t){const out=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);out.push(r);r=[];f=''}else f+=c}if(f||r.length){r.push(f);out.push(r)}return out.filter(x=>x.some(v=>v.trim()))}
+$('#imp').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+  const t=parseCSV(await file.text());if(t.length<2){msg('That file has no rows to import.',true);return}
+  const h=t[0].map(x=>x.trim().toLowerCase()),ix=(...n)=>h.findIndex(x=>n.includes(x)),g=(r,i)=>i<0?'':(r[i]||'').trim();
+  const c={co:ix('company','company name','associated company','organisation','organization'),fn:ix('first name','firstname'),ln:ix('last name','lastname'),nm:ix('name','contact','full name','contact name'),em:ix('email','email address'),ph:ix('phone','phone number','mobile phone number'),mk:ix('market'),rl:ix('relationship'),st:ix('stage'),no:ix('notes')};
+  const have=new Set(rows.map(a=>(a.email||'').toLowerCase()).filter(Boolean));let n=0,skip=0;
+  for(const r of t.slice(1)){const email=g(r,c.em);if(email&&have.has(email.toLowerCase())){skip++;continue}
+    const contact=g(r,c.nm)||[g(r,c.fn),g(r,c.ln)].filter(Boolean).join(' ');const company=g(r,c.co)||contact||email;if(!company)continue;
+    const a={id:newId(),created:new Date().toISOString(),company,contact,email,phone:g(r,c.ph),market:MARKETS.includes(g(r,c.mk))?g(r,c.mk):'Mentoring',relationship:RELS.includes(g(r,c.rl))?g(r,c.rl):'Prospect',stage:STAGES.some(s=>s[0]===g(r,c.st))?g(r,c.st):'Lead',source:'Existing contact',value:null,nextDate:'',nextAction:'',notes:g(r,c.no),log:[]};
+    addLog(a,'Imported from '+file.name);msg(`Importing… ${++n}`);try{await put(a)}catch(e){break}}
+  msg(`Imported ${n} account${n===1?'':'s'}${skip?`, skipped ${skip} already here (same email)`:''}. Check Market and Relationship on each.`)});
+
+/* ---------- start ---------- */
+const app=$('main'),views=['#v-accounts','#v-pipeline','#v-actions','#v-reports'];
+function gate(on){$('#v-login').hidden=!on;for(const v of views)if(on)$(v).hidden=true;for(const b of['#add','#xls','#bak','#imp','#rst'])($(b).closest('label')||$(b)).hidden=on;if(!on)view()}
+function startLocal(note){local=true;try{acts=JSON.parse(localStorage.getItem(LK2)||'[]')}catch(e){acts=[]}try{rows=JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){rows=[]}if(note)msg(note,true);gate(false)}
+let unsub=null,unsub2=null;
+if(!FIREBASE_CONFIG||!window.firebase){startLocal(FIREBASE_CONFIG?'Firebase could not load, so accounts are kept in this browser only.':'Firebase is not set up yet, so accounts are kept in this browser only. Use Backup regularly.')}
+else{
+  firebase.initializeApp(FIREBASE_CONFIG);const auth=firebase.auth(),fs=firebase.firestore();
+  $('#in').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>msg('Sign-in failed: '+e.message,true));
+  $('#out').onclick=()=>auth.signOut();
+  auth.onAuthStateChanged(u=>{if(unsub){unsub();unsub=null}if(unsub2){unsub2();unsub2=null}rows=[];col=null;acts=[];acol=null;
+    if(!u){$('#out').hidden=true;$('#status').textContent='Signed out';msg('');gate(true);return}
+    if(ALLOWED_EMAILS.length&&!ALLOWED_EMAILS.map(x=>x.toLowerCase()).includes((u.email||'').toLowerCase())){msg(`${u.email} is not allowed to use this CRM.`,true);auth.signOut();return}
+    $('#out').hidden=false;gate(false);col=fs.collection('users').doc(u.uid).collection('accounts');
+    const timer=setTimeout(()=>msg('Your accounts can’t be reached yet. Check your connection.',true),10000);
+    acol=fs.collection('users').doc(u.uid).collection('actions');
+    unsub2=acol.onSnapshot(s=>{acts=s.docs.map(x=>({...x.data(),id:x.id}));render()},e=>msg('Actions could not be loaded: '+e.message,true));
+    unsub=col.onSnapshot(s=>{clearTimeout(timer);rows=s.docs.map(x=>({...x.data(),id:x.id}));if($('#msg').textContent.startsWith('Your accounts'))msg('');render()},
+      e=>{clearTimeout(timer);msg('Your accounts could not be loaded: '+e.message,true)});
+  });
+}
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" async></script>
+</body>
+</html>
