@@ -166,6 +166,7 @@ label input,label select,label textarea{min-height:40px;border:1px solid var(--l
   <div class="acts"><button class="btn pri" type="submit">Save</button><button class="btn" type="button" id="aCancel">Cancel</button><span class="sp"></span><button class="btn danger" type="button" id="aDel" hidden>Delete</button></div>
 </form></div>
 
+<script>window.addEventListener('error',e=>{const m=document.getElementById('msg');if(m&&e.message){m.hidden=false;m.className='note w';m.textContent='Page error: '+e.message+(e.lineno?' (line '+e.lineno+')':'')}});</script>
 <script>
 /* ===== SETUP: paste your Firebase web config here (Firebase console > Project settings > Your apps).
    Leave as null to keep data in this browser only. ===== */
@@ -177,7 +178,6 @@ const firebaseConfig = {
     messagingSenderId: "513176473385",
     appId: "1:513176473385:web:7c06371e63d4631d333138"
   };
-
 /* Only these Google sign-in addresses may use the app (also enforced by the Firestore rules).
    Both spellings are listed because Google may report a googlemail.com account as gmail.com. */
 const ALLOWED_EMAILS = ["james.gareh@googlemail.com", "james.gareh@gmail.com"];
@@ -341,10 +341,12 @@ function startLocal(note){local=true;try{acts=JSON.parse(localStorage.getItem(LK
 let unsub=null,unsub2=null;
 if(!FIREBASE_CONFIG||!window.firebase){startLocal(FIREBASE_CONFIG?'Firebase could not load, so accounts are kept in this browser only.':'Firebase is not set up yet, so accounts are kept in this browser only. Use Backup regularly.')}
 else{
-  firebase.initializeApp(FIREBASE_CONFIG);const auth=firebase.auth(),fs=firebase.firestore();
-  $('#in').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>msg('Sign-in failed: '+e.message,true));
+  let auth,fs;try{firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();fs=firebase.firestore()}catch(e){$('#status').textContent='Setup error';msg('Firebase setup error: '+(e.code?e.code+' – ':'')+e.message+'. Check the FIREBASE_CONFIG block.',true)}
+  if(auth){
+  const authTimer=setTimeout(()=>{$('#status').textContent='Not connected';msg('Firebase has not answered after 15 seconds. Check that Google sign-in is enabled in Firebase Authentication and that nothing is blocking firebase/googleapis.com. Press F12 → Console for details.',true)},15000);
+  $('#in').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>msg('Sign-in failed: '+(e.code==='auth/unauthorized-domain'?'add '+location.hostname+' to Firebase → Authentication → Settings → Authorised domains.':e.code==='auth/operation-not-allowed'?'turn on Google in Firebase → Authentication → Sign-in method.':e.message),true));
   $('#out').onclick=()=>auth.signOut();
-  auth.onAuthStateChanged(u=>{if(unsub){unsub();unsub=null}if(unsub2){unsub2();unsub2=null}rows=[];col=null;acts=[];acol=null;
+  auth.onAuthStateChanged(u=>{clearTimeout(authTimer);if(unsub){unsub();unsub=null}if(unsub2){unsub2();unsub2=null}rows=[];col=null;acts=[];acol=null;
     if(!u){$('#out').hidden=true;$('#status').textContent='Signed out';msg('');gate(true);return}
     if(ALLOWED_EMAILS.length&&!ALLOWED_EMAILS.map(x=>x.toLowerCase()).includes((u.email||'').toLowerCase())){msg(`${u.email} is not allowed to use this CRM.`,true);auth.signOut();return}
     $('#out').hidden=false;gate(false);col=fs.collection('users').doc(u.uid).collection('accounts');
@@ -352,8 +354,9 @@ else{
     acol=fs.collection('users').doc(u.uid).collection('actions');
     unsub2=acol.onSnapshot(s=>{acts=s.docs.map(x=>({...x.data(),id:x.id}));render()},e=>msg('Actions could not be loaded: '+e.message,true));
     unsub=col.onSnapshot(s=>{clearTimeout(timer);rows=s.docs.map(x=>({...x.data(),id:x.id}));if($('#msg').textContent.startsWith('Your accounts'))msg('');render()},
-      e=>{clearTimeout(timer);msg('Your accounts could not be loaded: '+e.message,true)});
-  });
+      e=>{clearTimeout(timer);msg('Your accounts could not be loaded: '+e.message+(e.code==='permission-denied'?' (check the Firestore rules and your sign-in email)':''),true)});
+  },e=>{clearTimeout(authTimer);msg('Sign-in error: '+e.message,true)});
+  }
 }
 }
 </script>
