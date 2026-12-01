@@ -170,14 +170,14 @@ label input,label select,label textarea{min-height:40px;border:1px solid var(--l
 <script>
 /* ===== SETUP: paste your Firebase web config here (Firebase console > Project settings > Your apps).
    Leave as null to keep data in this browser only. ===== */
-const firebaseConfig = {
-    apiKey: "AIzaSyDuycqLIN0vLf1JYx3Yg232sdPaer22n9o",
-    authDomain: "gareh-crm.firebaseapp.com",
-    projectId: "gareh-crm",
-    storageBucket: "gareh-crm.firebasestorage.app",
-    messagingSenderId: "513176473385",
-    appId: "1:513176473385:web:7c06371e63d4631d333138"
-  };
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDuycqLIN0vLf1JYx3Yg232sdPaer22n9o",
+  authDomain: "gareh-crm.firebaseapp.com",
+  projectId: "gareh-crm",
+  storageBucket: "gareh-crm.firebasestorage.app",
+  messagingSenderId: "513176473385",
+  appId: "1:513176473385:web:7c06371e63d4631d333138"
+};
 /* Only these Google sign-in addresses may use the app (also enforced by the Firestore rules).
    Both spellings are listed because Google may report a googlemail.com account as gmail.com. */
 const ALLOWED_EMAILS = ["james.gareh@googlemail.com", "james.gareh@gmail.com"];
